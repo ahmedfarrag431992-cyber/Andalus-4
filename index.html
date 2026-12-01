@@ -1,4 +1,4 @@
- <!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الأندلس ٤"><meta name="theme-color" content="#0f5e63"><title>برنامج اتحاد ملاك برج الأندلس ٤</title>
+<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الأندلس ٤"><meta name="theme-color" content="#0f5e63"><title>برنامج اتحاد ملاك برج الأندلس ٤</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6f5;--card:#fff;--ink:#16323a;--mut:#5d7078;--line:#d5dedb;--acc:#0f5e63;--acc2:#b8893b;--in:#fff8d6;--inl:#1d4ed8;--bad:#b3261e;--ok:#1b7a43;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -218,7 +218,7 @@ return P('المصروفات','سجّل كل مصروف وأرفق صورة ال
 +T(['م','التاريخ','النوع','البيان','المبلغ','الفاتورة',''],idx.map((i,n)=>{const e=S.ex[i];return tr([idx.length-n,I('ex',i,'d','date'),SEL('ex',i,'c',XC),I('ex',i,'t'),I('ex',i,'a','number'),(e.img?`<img src="${e.img}" data-view="${i}" alt="فاتورة" style="height:46px;border-radius:6px;cursor:pointer;vertical-align:middle">`:'')+`<label class="btn">📷<input type="file" accept="image/*" data-xf="${i}" hidden></label>`,`<button class="btn" data-del="${i}">حذف</button>`])}).join(''))
 +`<dialog id="dv14" style="max-width:95vw"><img id="bg14" alt="" style="max-width:90vw;max-height:78vh;display:block;margin:auto"><p style="text-align:center"><button class="btn" onclick="document.getElementById('dv14').close()">إغلاق</button></p></dialog>`};
 function fin(y){const st=S.cfg.st||'2026-11';let sal=0;S.sal.forEach(r=>sal+=N(r.b)+N(r.x));
- return M.map((_,j)=>{const ym=ymk(y,j+1);let c=0;S.col.forEach(o=>c+=N(o['a'+ym]));const s=ym>=st?sal:0,e=S.el[j]?N(S.el[j].e)+N(S.el[j].w):0;let x=0;S.ex.forEach(r=>{if((r.d||'').slice(0,7)==ym)x+=N(r.a)});return{c,s,e,x,t:s+e+x,n:c-s-e-x}})}
+ return M.map((_,j)=>{const ym=ymk(y,j+1);let c=0;S.col.forEach(o=>c+=N(o['a'+ym]));(S.arp||[]).forEach(p=>{if((p.d||'').slice(0,7)==ym)c+=N(p.a)});const s=ym>=st?sal:0,e=S.el[j]?N(S.el[j].e)+N(S.el[j].w):0;let x=0;S.ex.forEach(r=>{if((r.d||'').slice(0,7)==ym)x+=N(r.a)});return{c,s,e,x,t:s+e+x,n:c-s-e-x}})}
 V.t15=function(){const z=['c','s','e','x','t','n','b'];
 return P('الملخص المالي','التحصيل الشهري − (المرتبات + الكهرباء والمياه + المصروفات) = الصافي. المرتبات بتتحسب من شهر بداية الاشتراكات (في تبويب التحصيل)، والكهرباء والمياه من تبويبها لشهور السنة المختارة.')
 +`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span style="width:90px">${I('cfg','','cy','number')}</span><label>رصيد أول المدة (جنيه) <span style="display:inline-block;width:130px">${I('cfg','','ob','number')}</span></label></div>`
@@ -540,5 +540,164 @@ document.getElementById("lgo").onclick=()=>{FB.logout();location.reload()};
 document.getElementById("lgi").onclick=()=>{const d=document.createElement("dialog");d.innerHTML='<div style="display:grid;gap:8px;min-width:240px"><b>دخول المدير</b><input id="le" type="email" placeholder="البريد الإلكتروني" autocomplete="username"><input id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password"><p id="lx" class="bad"></p><button class="btn" id="lok">دخول</button><button class="btn" id="lcx">إلغاء</button></div>';document.body.appendChild(d);d.showModal();d.querySelector("#lcx").onclick=()=>d.close();d.querySelector("#lok").onclick=async()=>{try{await FB.login(d.querySelector("#le").value.trim(),d.querySelector("#lp").value);location.reload()}catch(e){d.querySelector("#lx").textContent="بيانات الدخول غير صحيحة"}}};
 setInterval(()=>{if(window._own===false&&!document.hidden&&FB.ok)pullInit()},30000);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ===== extension: dynamic arrears (t19) + resident balances (t20) ===== */
+TABS.splice(1,0,['t19','المديونيات'],['t20','أرصدة السكان']);
+
+const ar19=()=>{S.ar=S.ar||[];S.arp=S.arp||[];S.un.forEach((u,i)=>{S.ar[i]=S.ar[i]||{}})};
+const cr20=()=>{S.cr=S.cr||[];S.crd=S.crd||[];S.cr.forEach(r=>{if(!r.id)r.id=rid()})};
+
+function seed19(){
+ if(window._own!==true)return;
+ let ch=0;
+ if(!S.seed19){
+  const M1={'102':4100,'301':11150,'303':400,'403':28800,'703':5555,'704':300,'1202':5650,'1601':2980,'مركز الكلي':9600,'الجراج':3950};
+  const E1=['301','403','1601'];
+  ar19();
+  S.un.forEach((u,i)=>{
+   const k=String(u.u).trim();
+   if(M1[k]!=null&&!N(S.ar[i].m))S.ar[i].m=String(M1[k]);
+   if(E1.includes(k)&&!N(S.ar[i].e))S.ar[i].e='800';
+  });
+  S.seed19=1;ch=1;
+ }
+ if(!S.seed20){
+  cr20();
+  [['203',600],['602',1500],['903',100],['1002',200],['1303',2500]].forEach(([u,a])=>{
+   if(!S.cr.some(r=>String(r.u).trim()==u)){
+    S.cr.push({id:rid(),u,ba:String(a),nt:'تم استلام المبلغ — مع المجلس السابق، يُسلَّم في الجمعية العمومية'});
+   }
+  });
+  S.seed20=1;ch=1;
+ }
+ if(ch)save();
+}
+
+const arA=i=>{
+ const u=S.un[i]||{},d=N(u.due);
+ if(d<=0)return 0;
+ const n=new Date(),now=ymk(n.getFullYear(),n.getMonth()+1),st=S.cfg.st||'2026-11';
+ if(st>now)return 0;
+ const ms=span(st,now),c=(S.col||[])[i]||{};
+ return Math.max(0,d*ms.length-ms.reduce((s,k)=>s+N(c['a'+k]),0));
+};
+const arT=i=>{const r=(S.ar||[])[i]||{};return N(r.m)+N(r.e)+N(r.o)+arA(i)};
+const arP=i=>(S.arp||[]).reduce((a,p)=>a+(+p.i===i?N(p.a):0),0);
+
+V.t19=function(){
+ seed19();ar19();
+ const today=new Date().toISOString().slice(0,10);
+ const idx=[...S.arp.keys()].sort((a,b)=>(S.arp[b].d||'').localeCompare(S.arp[a].d||''));
+ const debtors=S.un.map((u,i)=>({u,i,rem:arT(i)-arP(i)})).filter(x=>x.rem>0);
+
+ return P('المديونيات','يظهر هنا تلقائيًا أي وحدة عليها متأخرات صيانة أو أسانسير أو لم تسدد اشتراكها الشهري، وتختفي الوحدة فور سداد كامل مديونيتها. أي مبلغ يُسدد هنا يُضاف تلقائيًا إلى الرصيد الإجمالي في «الملخص المالي».')
+ +`<div class="cards">${[['إجمالي المديونيات','a19T'],['إجمالي المسدد','a19P'],['المتبقي للتحصيل','a19R'],['عدد الوحدات المدينة','a19N']].map(([t,id])=>`<div class="k"><small>${t}</small><b id="${id}"></b></div>`).join('')}</div>`
+ +`<h3>تسجيل سداد مديونية</h3><div class="w" style="padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px"><label>الوحدة<select id="apu"><option value="">اختر الوحدة</option>${S.un.map((u,i)=>`<option value="${i}">${u.u||''} — ${u.n||''}</option>`).join('')}</select></label><label>التاريخ<input type="date" id="apd" value="${today}"></label><label>المبلغ المسدد (جنيه)<input type="number" id="apa"></label><label>ملاحظة<input id="apn"></label><button class="btn" id="apadd" style="align-self:end">+ تسجيل السداد</button></div>`
+ +`<h3>قائمة الوحدات المتأخرة حالياً (${debtors.length} وحدة)</h3><div class="noprint" style="margin-bottom:8px"><input id="q19" placeholder="بحث بالاسم أو رقم الوحدة" style="max-width:260px"></div>`
+ +`<div id="a19t">`+T(['م','الوحدة','اسم المالك','صيانة قديمة','مصاعد','أخرى','متأخرات شهرية','إجمالي المديونية','المسدد','المتبقي','إجراء'],
+ debtors.map((x,n)=>tr([
+  n+1,x.u.u||'',x.u.n||'',
+  I('ar',x.i,'m','number'),I('ar',x.i,'e','number'),I('ar',x.i,'o','number'),
+  C('a19a'+x.i),C('a19t'+x.i),C('a19p'+x.i),C('a19r'+x.i),
+  `<button class="btn noprint" data-arfull="${x.i}">سداد كامل</button>`
+ ])).join('')
+ +tr(['','','الإجمالي',C('a19tm'),C('a19te'),C('a19to'),C('a19ta'),C('a19tt'),C('a19tp'),C('a19tr'),''],'tot'))+`</div>`
+ +`<h3>سجل الدفعات المسددة من المديونيات</h3>`+T(['التاريخ','الوحدة','المبلغ','ملاحظة',''],idx.map(k=>{const p=S.arp[k],u=S.un[p.i]||{};return tr([I('arp',k,'d','date'),(u.u||'')+' — '+(u.n||''),I('arp',k,'a','number'),I('arp',k,'nt'),`<button class="btn" data-apd="${k}">حذف</button>`])}).join(''));
+};
+
+const crName=u=>{const x=S.un.find(z=>String(z.u).trim()==String(u).trim());return x?x.n:''};
+const crUsed=id=>(S.crd||[]).reduce((a,d)=>a+(d.c===id?N(d.a):0),0);
+
+V.t20=function(){
+ seed19();cr20();
+ const today=new Date().toISOString().slice(0,10);
+ const idx=[...S.crd.keys()].sort((a,b)=>(S.crd[b].d||'').localeCompare(S.crd[a].d||''));
+ return P('أرصدة السكان (منفصلة)','أرصدة وحدات مستقلة عن الخزينة والملخص المالي. عند الخصم يقل رصيد الوحدة ويستمر الخصم حتى لو أصبح الرصيد بالسالب.')
+ +`<div class="cards">${[['إجمالي الأرصدة الابتدائية','a20T'],['إجمالي المخصوم','a20U'],['صافي المتبقي','a20R'],['وحدات رصيدها صفر أو سالب','a20N']].map(([t,id])=>`<div class="k"><small>${t}</small><b id="${id}"></b></div>`).join('')}</div>`
+ +`<h3>خصم من رصيد وحدة</h3><div class="w" style="padding:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px"><label>الوحدة<select id="cru"><option value="">اختر الوحدة</option>${S.cr.map(r=>`<option value="${r.id}">${r.u||''} — ${crName(r.u)}</option>`).join('')}</select></label><label>التاريخ<input type="date" id="crd" value="${today}"></label><label>المبلغ المخصوم<input type="number" id="cra"></label><label>البيان<input id="crn"></label><button class="btn" id="cradd" style="align-self:end">- خصم من الرصيد</button></div>`
+ +`<h3>جدول أرصدة السكان</h3>`+T(['م','الوحدة','اسم المالك','الرصيد الابتدائي','المخصوم','الرصيد الحالي','الحالة','ملاحظات',''],S.cr.map((r,i)=>tr([i+1,I('cr',i,'u'),crName(r.u),I('cr',i,'ba','number'),C('a20u'+i),C('a20r'+i),C('a20s'+i),I('cr',i,'nt'),`<button class="btn" data-crx="${i}">حذف</button>`])).join('')+tr(['','','الإجمالي',C('a20tb'),C('a20tu'),C('a20tr'),'','',''],'tot'))+`<p class="noprint"><button class="btn" id="cradd2">+ إضافة رصيد وحدة</button></p>`
+ +`<h3>سجل الخصومات</h3>`+T(['التاريخ','الوحدة','المبلغ','البيان',''],idx.map(k=>{const d=S.crd[k],r=S.cr.find(x=>x.id===d.c)||{};return tr([I('crd',k,'d','date'),(r.u||'')+' — '+crName(r.u),I('crd',k,'a','number'),I('crd',k,'nt'),`<button class="btn" data-crdel="${k}">حذف</button>`])}).join(''));
+};
+
+const cx19=calc;
+calc=function(){
+ cx19();
+ const $$=id=>document.getElementById(id);
+ if($$('a19T')){
+  ar19();let sm=0,se=0,so=0,sa=0,st=0,sp=0,n=0;
+  S.un.forEach((u,i)=>{
+   const r=S.ar[i],a=arA(i),t=arT(i),p=arP(i),rem=t-p;
+   if(rem>0){
+    sm+=N(r.m);se+=N(r.e);so+=N(r.o);sa+=a;st+=t;sp+=p;n++;
+    set('a19a'+i,a?f(a):'0');set('a19t'+i,f(t));set('a19p'+i,f(p));set('a19r'+i,f(rem));
+    const c=$$('a19r'+i);if(c)c.className='bad';
+   }
+  });
+  set('a19tm',f(sm));set('a19te',f(se));set('a19to',f(so));set('a19ta',f(sa));set('a19tt',f(st));set('a19tp',f(sp));set('a19tr',f(st-sp));
+  set('a19T',f(st));set('a19P',f(sp));set('a19R',f(st-sp));set('a19N',n);
+ }
+ if($$('a20T')){
+  cr20();let tb=0,tu=0,n=0;
+  S.cr.forEach((r,i)=>{
+   const b=N(r.ba),u=crUsed(r.id),rem=b-u;
+   tb+=b;tu+=u;if(rem<=0)n++;
+   set('a20u'+i,f(u));set('a20r'+i,f(rem));
+   const crCell=$$('a20r'+i);if(crCell)crCell.className=rem<0?'bad':rem==0?'ok':'c';
+   const s=$$('a20s'+i);
+   if(s){s.textContent=rem<0?'رصيد سالب':rem==0?'صفر':'رصيد موجب';s.className=rem<0?'bad':rem==0?'ok':'c'}
+  });
+  set('a20tb',f(tb));set('a20tu',f(tu));set('a20tr',f(tb-tu));set('a20T',f(tb));set('a20U',f(tu));set('a20R',f(tb-tu));set('a20N',n);
+ }
+};
+
+V_.addEventListener('click',e=>{
+ const t=e.target,g_=x=>document.getElementById(x);
+ if(t.id=='apadd'){
+  if(window._own===false)return;
+  const a=N(g_('apa').value),i=g_('apu').value;
+  if(!a||!g_('apd').value||i===''){alert('اختر الوحدة وأدخل التاريخ والمبلغ');return}
+  ar19();S.arp.push({id:rid(),i:+i,d:g_('apd').value,a:g_('apa').value,nt:g_('apn').value.trim()});
+  save();show();
+ }else if(t.dataset&&t.dataset.arfull!=null){
+  if(window._own===false)return;
+  const i=+t.dataset.arfull,rem=arT(i)-arP(i);
+  if(rem<=0)return;
+  const today=new Date().toISOString().slice(0,10);
+  ar19();S.arp.push({id:rid(),i,d:today,a:String(rem),nt:'سداد كامل المديونية'});
+  save();show();
+ }else if(t.dataset&&t.dataset.apd!=null){
+  if(window._own===false)return;
+  armBtn(t,()=>{S.arp.splice(+t.dataset.apd,1);save();show()});
+ }else if(t.id=='cradd'){
+  if(window._own===false)return;
+  const a=N(g_('cra').value),c=g_('cru').value;
+  if(!a||!g_('crd').value||!c){alert('اختر الوحدة وأدخل التاريخ والمبلغ');return}
+  cr20();
+  S.crd.push({id:rid(),c,d:g_('crd').value,a:g_('cra').value,nt:g_('crn').value.trim()});
+  save();show();
+ }else if(t.id=='cradd2'){
+  if(window._own===false)return;
+  cr20();S.cr.push({id:rid()});save();show();
+ }else if(t.dataset&&t.dataset.crdel!=null){
+  if(window._own===false)return;
+  armBtn(t,()=>{S.crd.splice(+t.dataset.crdel,1);save();show()});
+ }else if(t.dataset&&t.dataset.crx!=null){
+  if(window._own===false)return;
+  armBtn(t,()=>{const r=S.cr[+t.dataset.crx];S.crd=S.crd.filter(d=>d.c!==r.id);S.cr.splice(+t.dataset.crx,1);save();show()});
+ }
+});
+
+const ext19=ext;
+ext=function(){
+ ext19();
+ const q=document.getElementById('q19');
+ if(q)q.oninput=()=>{
+  const v=nz(q.value);
+  document.querySelectorAll('#a19t tr').forEach((r,k)=>{
+   if(!k||r.classList.contains('tot'))return;
+   r.style.display=!v||nz(r.textContent+' '+[...r.querySelectorAll('input')].map(x=>x.value).join(' ')).includes(v)?'':'none';
+  });
+ };
+};
 applyRO();
+
 </script></body></html>
