@@ -22,6 +22,7 @@ input[type=checkbox],input[type=radio]{width:auto;min-width:0}
 .bad{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}
 .rc{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:20px;max-width:640px;margin:auto}
 .rc h3{text-align:center;margin:0 0 4px}.rc .r{display:flex;gap:8px;align-items:center;margin:8px 0}.rc .r b{flex:none;min-width:110px}
+@media print{body[data-pr="a"] .shB{display:none!important}body[data-pr="b"] .shA{display:none!important}.sheet{page-break-after:always}}
 body.vro .edit{display:none!important}
 body.vro #v .btn:not([data-vw]):not([onclick*="print"]){display:none!important}
 .stp{width:128px;height:128px;color:#1f3a93;transform:rotate(-7deg);opacity:.92;flex:none}
@@ -631,5 +632,60 @@ V.t21=function(){salMig();const {y,m,ym}=rm_();S.cfg.cy=y;S.cfg.rm=m;
  +`<h3>ثالثًا: النتيجة والرصيد</h3>`+T(['البند','المبلغ (جنيه)'],tr(['رصيد أول الشهر'+(j==0?' (رصيد أول المدة)':''),f(open)])+tr(['إجمالي الإيرادات (+)',f(r.c)])+tr(['إجمالي المصروفات (−)',f(r.t)])+tr(['صافي الشهر',`<span class="${r.n<0?'bad':'ok'}">${f(r.n)}</span>`],'tot')+tr(['رصيد آخر الشهر',f(close)],'tot'))
  +(exs.length?`<h3>تفاصيل المصروفات الأخرى</h3>`+T(['م','التاريخ','النوع','البيان','المبلغ'],exs.map((e,q)=>tr([q+1,e.d||'',e.c||'',e.t||'',f(N(e.a))])).join('')):'')
  +`<div class="foot" style="margin-top:18px"><div>أمين الصندوق<div>التوقيع: ....................</div></div>${STAMP}<div>رئيس الاتحاد<div>التوقيع: ....................</div></div></div><p class="hint" style="text-align:center">تاريخ الطباعة: ${today}</p>`};
+
+/* ===== extension: end-of-month reports (t22): unpaid sheet, debts sheet, maintenance video ===== */
+{const k=TABS.findIndex(t=>t[0]=='t21');TABS.splice(k<0?TABS.length:k+1,0,['t22','تقارير آخر الشهر'])}
+const rp_=()=>{const y=S.cfg.cy||2026,m=N(S.cfg.rp)||(new Date().getMonth()+1);return{y,m,ym:ymk(y,m)}};
+const hdr22=t=>`<div style="text-align:center;margin:6px 0 10px"><h2 style="margin:0">اتحاد ملاك برج الأندلس ٤ — الإسكندرية</h2><h3 style="margin:4px 0">${t}</h3></div>`;
+const sig22=()=>`<div class="foot" style="margin-top:14px"><div>أمين الصندوق<div>التوقيع: ....................</div></div>${STAMP}<div>رئيس الاتحاد<div>التوقيع: ....................</div></div></div><p class="hint" style="text-align:center">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</p>`;
+V.t22=function(){salMig();ar19();const {y,m,ym}=rp_();S.cfg.cy=y;S.cfg.rp=m;const st=S.cfg.st||'2026-11';
+ const A=[];S.un.forEach((u,i)=>{const d=N(u.due),p=N((S.col[i]||{})['a'+ym]);if(d>0&&ym>=st&&p<d)A.push({i,u,d,p,r:d-p})});
+ const req=S.un.filter(u=>N(u.due)>0).length,totA=A.reduce((a,x)=>a+x.r,0),none=A.filter(x=>x.p<=0).length;
+ const B=[];S.un.forEach((u,i)=>{const rem=arT(i)-arP(i);if(rem>0)B.push({i,u,r:S.ar[i]||{},a:arA(i),t:arT(i),p:arP(i),rem})});B.sort((a,b)=>b.rem-a.rem);
+ const sum=k=>B.reduce((a,x)=>a+(typeof k=='function'?k(x):x[k]),0);
+ return P('تقارير آخر الشهر','كشف بغير المسددين عن الشهر المختار، وكشف بالمديونيات العامة، وفيديو قصير بأعمال الصيانة. للحفظ كـ PDF اضغط الطباعة واختار «حفظ كملف PDF» كوجهة الطباعة.')
+ +`<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="rp2" data-vw data-s="cfg" data-i="" data-k="rp" style="width:auto">${M.map((x,q)=>`<option value="${q+1}"${q+1==m?' selected':''}>${x}</option>`).join('')}</select><span style="width:90px" data-vw>${I('cfg','','cy','number')}</span><button class="btn" data-vw data-prn="a">طباعة كشف غير المسددين</button><button class="btn" data-vw data-prn="b">طباعة كشف المديونيات</button></div>`
+ +`<div class="sheet shA">`+hdr22('كشف الوحدات غير المسددة لشهر '+M[m-1]+' '+y)
+ +(ym<st?`<p class="hint">الشهر ده قبل بداية الاشتراكات (${st}).</p>`:`<p class="hint">الوحدات الملزمة: ${req} — لم تسدد: ${none} — سدّدت جزءًا: ${A.length-none} — إجمالي المتبقي: ${f(totA)} جنيه</p>`
+  +T(['م','الوحدة','اسم الساكن','المطلوب','المسدد','المتبقي','الحالة'],A.map((x,q)=>tr([q+1,x.u.u||'',x.u.n||'',f(x.d),f(x.p),f(x.r),x.p>0?'سدد جزء':'لم يسدد'])).join('')+tr(['','','الإجمالي',f(A.reduce((a,x)=>a+x.d,0)),f(A.reduce((a,x)=>a+x.p,0)),f(totA),''],'tot')))
+ +sig22()+`</div>`
+ +`<div class="sheet shB">`+hdr22('كشف المديونيات العام حتى تاريخ '+new Date().toLocaleDateString('ar-EG'))
+ +`<p class="hint">عدد الوحدات المدينة: ${B.length} — إجمالي المتبقي: ${f(sum('rem'))} جنيه</p>`
+ +T(['م','الوحدة','اسم الساكن','صيانة قديمة','مصاعد','أخرى','متأخرات الاشتراك','الإجمالي','المسدد','المتبقي'],B.map((x,q)=>tr([q+1,x.u.u||'',x.u.n||'',f(N(x.r.m)),f(N(x.r.e)),f(N(x.r.o)),f(x.a),f(x.t),f(x.p),f(x.rem)])).join('')+tr(['','','الإجمالي',f(sum(x=>N(x.r.m))),f(sum(x=>N(x.r.e))),f(sum(x=>N(x.r.o))),f(sum('a')),f(sum('t')),f(sum('p')),f(sum('rem'))],'tot'))
+ +sig22()+`</div>`
+ +`<div class="noprint"><h3>فيديو أعمال الصيانة لشهر ${M[m-1]} ${y}</h3><p class="hint">الفيديو بيتعمل من بنود المصروفات المسجّلة في الشهر (تاريخ ونوع وبيان ومبلغ) مع صورة الفاتورة أو صورة الشغل لو مرفقة في المصروف. سيب الشاشة مفتوحة أثناء التسجيل.</p><label style="display:flex;gap:6px;align-items:center" data-vw><input type="checkbox" id="vo22" data-vw> تضمين بند «أخرى»</label><p><button class="btn" data-vw id="mkv">إنشاء الفيديو</button> <span id="vst" class="hint"></span></p><div id="vres"></div></div>`};
+function vidSlides(list,imgs,m,y,ff){const W=1280,H=720,BG='#0f5e63',n=list.length,tot=list.reduce((a,e)=>a+N(e.a),0);
+ const base=(c,sub,p)=>{c.globalAlpha=1;c.fillStyle='#f4f6f5';c.fillRect(0,0,W,H);c.fillStyle=BG;c.fillRect(0,0,W,110);c.direction='rtl';c.textAlign='right';c.fillStyle='#fff';c.font='bold 40px '+ff;c.fillText('اتحاد ملاك برج الأندلس ٤',W-50,70);c.textAlign='left';c.font='28px '+ff;c.fillText(sub,50,68);c.fillStyle='#e0b24a';c.fillRect(0,H-8,W*p,8)};
+ const wrap=(c,t,mw)=>{const ws=String(t).split(/\s+/),ls=[];let cur='';ws.forEach(w=>{const nx=cur?cur+' '+w:w;if(c.measureText(nx).width>mw&&cur){ls.push(cur);cur=w}else cur=nx});if(cur)ls.push(cur);return ls.slice(0,3)};
+ const mid=(c,t,x,y_,font,col)=>{c.textAlign='center';c.font=font;c.fillStyle=col;c.fillText(t,x,y_)};
+ const S_=[{ms:2500,draw:(c,p)=>{base(c,M[m-1]+' '+y,p);mid(c,'أعمال الصيانة والمصروفات',W/2,300,'bold 64px '+ff,BG);mid(c,'شهر '+M[m-1]+' '+y,W/2,390,'48px '+ff,'#333');mid(c,'عدد البنود: '+n+' — الإجمالي: '+f(tot)+' جنيه',W/2,490,'36px '+ff,'#555')}}];
+ list.forEach((e,k)=>{const im=imgs[k];S_.push({ms:3500,draw:(c,p)=>{base(c,(k+1)+' / '+n,(k+1+p)/(n+2));const hasI=!!im,rx=hasI?1230:W/2,cw=hasI?640:1000;
+  if(hasI){const bx=60,by=150,bw=500,bh=500,s=Math.min(bw/im.width,bh/im.height),dw=im.width*s,dh=im.height*s;c.fillStyle='#fff';c.fillRect(bx,by,bw,bh);c.drawImage(im,bx+(bw-dw)/2,by+(bh-dh)/2,dw,dh)}
+  c.textAlign=hasI?'right':'center';c.font='30px '+ff;c.fillStyle='#666';c.fillText(e.d||'',rx,200);
+  c.font='bold 34px '+ff;const cat=e.c||'أخرى',cwid=c.measureText(cat).width+50,cx=hasI?rx-cwid:rx-cwid/2;c.fillStyle=BG;c.fillRect(cx,225,cwid,56);c.fillStyle='#fff';c.textAlign='center';c.fillText(cat,cx+cwid/2,264);
+  c.textAlign=hasI?'right':'center';c.font='bold 46px '+ff;c.fillStyle='#16302f';wrap(c,e.t||cat,cw).forEach((l,q)=>c.fillText(l,rx,370+q*66));
+  c.font='bold 60px '+ff;c.fillStyle='#1b7a43';c.fillText(f(N(e.a))+' جنيه',rx,610)}})});
+ S_.push({ms:2500,draw:(c,p)=>{base(c,M[m-1]+' '+y,(n+1+p)/(n+2));mid(c,'إجمالي المصروفات: '+f(tot)+' جنيه',W/2,330,'bold 58px '+ff,BG);mid(c,'تم بحمد الله',W/2,430,'44px '+ff,'#333');mid(c,'اتحاد ملاك برج الأندلس ٤',W/2,510,'34px '+ff,'#555')}});
+ return S_}
+async function mkvid(btn){const {y,m,ym}=rp_(),inc=document.getElementById('vo22').checked,out=document.getElementById('vres'),stt=document.getElementById('vst');
+ const list=S.ex.filter(e=>(e.d||'').slice(0,7)==ym&&(inc||(e.c||'')!='أخرى')).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+ if(!list.length){alert('مفيش صيانات مسجّلة في الشهر ده (ممكن تفعّل «تضمين بند أخرى»)');return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){alert('المتصفح ده مش بيدعم تسجيل الفيديو. جرّب Chrome');return}
+ btn.disabled=true;out.innerHTML='';stt.textContent='جاري تجهيز الصور...';
+ try{const imgs=await Promise.all(list.map(e=>new Promise(r=>{if(!e.img)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=e.img})));
+  const ff=getComputedStyle(document.body).fontFamily||'Tahoma,Arial,sans-serif',slides=vidSlides(list,imgs,m,y,ff);
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const ctx=cv.getContext('2d'),stm=cv.captureStream(30);
+  const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stm,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{}),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);rec.start(500);
+  for(let k=0;k<slides.length;k++){stt.textContent='جاري التسجيل... '+(k+1)+' من '+slides.length;const t0=performance.now();let p=0;while(p<1){p=Math.min(1,(performance.now()-t0)/slides[k].ms);slides[k].draw(ctx,p);await new Promise(r=>setTimeout(r,33))}}
+  rec.stop();await done;
+  const type=(mt||'video/webm').split(';')[0],ext=type=='video/mp4'?'mp4':'webm',url=URL.createObjectURL(new Blob(ch,{type}));
+  out.innerHTML=`<video controls playsinline src="${url}" style="width:100%;max-width:640px;border-radius:8px"></video><p><a class="btn" data-vw download="صيانات-${M[m-1]}-${y}.${ext}" href="${url}">تنزيل الفيديو</a></p>`+(ext=='webm'?'<p class="hint">الملف بصيغة webm؛ لو الواتساب رفضه افتحه في كروم أو حوّله إلى mp4.</p>':'');stt.textContent='تم'}
+ catch(err){stt.textContent='حصل خطأ في إنشاء الفيديو'}
+ btn.disabled=false}
+V_.addEventListener('change',e=>{const t=e.target;if(t.id=='rm2'||t.id=='rp2')show()});
+V_.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.prn){document.body.dataset.pr=t.dataset.prn;print()}else if(t.id=='mkv')mkvid(t)});
+window.addEventListener('afterprint',()=>{delete document.body.dataset.pr});
 applyRO();
 </script></body></html>
